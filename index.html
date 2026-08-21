@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#5b8cff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>HablemosTEA — ឧបករណ៍ទំនាក់ទំនងសម្រាប់ក្មេង</title>
+<style>
+  :root{
+    --bg:#eef2ff;
+    --card:#ffffff;
+    --ink:#2a2f45;
+    --muted:#7b8298;
+    --primary:#5b8cff;
+    --primary-d:#3f6be0;
+    --soft:#e8efff;
+    --green:#3ecf8e;
+    --green-d:#2bb277;
+    --amber:#ffb020;
+    --red:#ff5c5c;
+    --purple:#9b7bff;
+    --teal:#2cc3c3;
+    --pink:#ff7ab6;
+    --radius:20px;
+    --shadow:0 8px 24px rgba(60,80,150,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Khmer OS","Noto Sans Khmer","Siemreap",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    font-size:16px;
+    line-height:1.5;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    background:linear-gradient(135deg,#6c9bff,#5b8cff);
+    color:#fff;
+    padding:14px 16px;
+    display:flex;align-items:center;gap:10px;
+    box-shadow:var(--shadow);
+    position:relative;z-index:5;
+  }
+  header .logo{
+    width:42px;height:42px;border-radius:14px;
+    background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:24px;flex:none;
+  }
+  header .title{flex:1;min-width:0;}
+  header .title h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  header .title p{margin:0;font-size:12px;opacity:.9;}
+  .lang-wrap{position:relative;flex:none;}
+  .lang-btn{
+    background:rgba(255,255,255,.22);color:#fff;font-weight:700;
+    border-radius:12px;padding:8px 12px;font-size:14px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .lang-menu{
+    position:absolute;right:0;top:calc(100% + 6px);
+    background:#fff;color:var(--ink);border-radius:14px;box-shadow:var(--shadow);
+    padding:6px;min-width:150px;display:none;z-index:50;
+  }
+  .lang-menu.open{display:block;}
+  .lang-menu button{
+    display:block;width:100%;text-align:left;background:none;color:inherit;
+    padding:9px 12px;border-radius:10px;font-size:15px;
+  }
+  .lang-menu button:hover{background:var(--soft);}
+  .lang-menu button.active{background:var(--soft);color:var(--primary-d);font-weight:700;}
+
+  /* ---------- TABS ---------- */
+  .tabs{
+    display:flex;gap:8px;padding:12px 12px 0;
+  }
+  .tab{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+    background:var(--card);border-radius:16px 16px 0 0;
+    padding:10px 4px;font-size:12px;color:var(--muted);font-weight:600;
+    border-bottom:3px solid transparent;
+  }
+  .tab .t-ico{font-size:22px;}
+  .tab.active{color:var(--primary-d);border-bottom-color:var(--primary);}
+  .tab.active .t-ico{animation:pop .25s ease;}
+  @keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  main{flex:1;padding:12px;overflow-y:auto;}
+  .page{display:none;animation:fade .3s ease;}
+  .page.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- COMMUNICATOR ---------- */
+  .strip{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:12px;margin-bottom:14px;min-height:96px;
+    display:flex;flex-direction:column;
+  }
+  .strip-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .strip-head span{font-size:13px;color:var(--muted);flex:1;}
+  .strip-head button{
+    background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px;color:var(--primary-d);
+  }
+  .sentence{
+    display:flex;flex-wrap:wrap;gap:8px;min-height:44px;align-items:center;
+    background:#f7f9ff;border:2px dashed #c9d6f5;border-radius:14px;padding:8px;
+  }
+  .sentence .chip{
+    display:flex;align-items:center;gap:5px;background:#fff;border:2px solid var(--primary);
+    border-radius:12px;padding:4px 8px;font-size:15px;box-shadow:0 2px 6px rgba(90,120,255,.15);
+    animation:chipIn .2s ease;
+  }
+  @keyframes chipIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .sentence .chip .cico{font-size:20px;}
+  .sentence .chip button{background:none;font-size:14px;color:var(--red);padding:0 2px;}
+  .sentence .empty{color:#b9c3e0;font-size:14px;width:100%;text-align:center;}
+  .speak-bar{display:flex;gap:8px;margin-top:10px;}
+  .speak-bar .big{
+    flex:1;background:var(--green);color:#fff;border-radius:14px;padding:13px;
+    font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 6px 14px rgba(62,207,142,.4);
+  }
+  .speak-bar .big:active{transform:scale(.97);background:var(--green-d);}
+  .speak-bar .tool{background:var(--soft);border-radius:14px;padding:13px 14px;font-size:20px;color:var(--primary-d);}
+  .speak-bar .tool:active{transform:scale(.94);}
+
+  .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none;}
+  .cats::-webkit-scrollbar{display:none;}
+  .cat-chip{
+    flex:none;display:flex;align-items:center;gap:6px;background:var(--card);
+    border-radius:30px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--muted);
+    box-shadow:0 2px 6px rgba(60,80,150,.08);
+  }
+  .cat-chip .cico{font-size:18px;}
+  .cat-chip.active{background:var(--primary);color:#fff;box-shadow:0 4px 10px rgba(91,140,255,.4);}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;}
+  .pic{
+    background:var(--card);border-radius:16px;box-shadow:0 3px 10px rgba(60,80,150,.08);
+    padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;
+    transition:transform .1s ease;border:2px solid transparent;
+  }
+  .pic:active{transform:scale(.92);border-color:var(--primary);}
+  .pic .p-ico{font-size:44px;line-height:1;}
+  .pic .p-txt{font-size:15px;font-weight:600;text-align:center;word-break:break-word;}
+  .pic .p-spk{font-size:11px;color:var(--muted);}
+
+  /* ---------- GAMES ---------- */
+  .game-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .game-card{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  }
+  .game-card .g-ico{font-size:42px;}
+  .game-card h3{margin:0;font-size:16px;}
+  .game-card p{margin:0;font-size:12px;color:var(--muted);}
+  .game-card button{
+    margin-top:4px;background:var(--primary);color:#fff;border-radius:12px;padding:9px 16px;font-weight:700;
+  }
+  .game-board{display:none;}
+  .game-board.open{display:block;animation:fade .3s;}
+  .game-board .back{background:var(--soft);color:var(--primary-d);border-radius:10px;padding:8px 14px;margin-bottom:12px;font-weight:600;}
+  .board-title{font-size:16px;font-weight:700;text-align:center;margin-bottom:12px;}
+  .pair-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px;}
+  .pair-card{
+    aspect-ratio:1;background:var(--primary);border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:34px;box-shadow:0 4px 10px rgba(91,140,255,.3);transition:transform .15s;
+  }
+  .pair-card.flip{background:#fff;box-shadow:0 3px 8px rgba(60,80,150,.12);}
+  .pair-card.matched{background:var(--green);cursor:default;}
+  .pair-card:active{transform:scale(.95);}
+  .quiz-q{text-align:center;font-size:64px;margin:8px 0;}
+  .quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .quiz-opt{background:var(--card);border-radius:16px;padding:16px;font-size:16px;font-weight:700;box-shadow:0 3px 8px rgba(60,80,150,.08);}
+  .quiz-opt.ok{background:var(--green);color:#fff;}
+  .quiz-opt.no{background:var(--red);color:#fff;}
+  .score-line{text-align:center;font-weight:700;color:var(--primary-d);margin-bottom:8px;}
+
+  /* ---------- CALM ---------- */
+  .calm-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 8px;}
+  .breath-circle{
+    width:170px;height:170px;border-radius:50%;
+    background:radial-gradient(circle,#8fd0ff,#5b8cff);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;
+    box-shadow:0 0 0 14px rgba(91,140,255,.12),0 0 0 28px rgba(91,140,255,.06);
+    transition:transform 4s ease, background 4s ease;
+  }
+  .breath-circle.breathe{transform:scale(1.35);background:radial-gradient(circle,#ffd88f,#ffb020);}
+  .calm-btn{background:var(--purple);color:#fff;border-radius:14px;padding:13px 22px;font-weight:700;box-shadow:0 6px 14px rgba(155,123,255,.4);}
+  .calm-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
+  .calm-tool{background:var(--card);border-radius:16px;padding:16px;text-align:center;box-shadow:0 3px 8px rgba(60,80,150,.08);}
+  .calm-tool .big{font-size:36px;}
+  .calm-tool b{display:block;margin:4px 0;}
+  .calm-tool small{color:var(--muted);font-size:11px;}
+
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:14px;}
+  .badge{
+    display:inline-block;background:var(--amber);color:#fff;border-radius:8px;padding:3px 8px;
+    font-size:11px;font-weight:700;margin-left:4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">💬</div>
+  <div class="title">
+    <h1 data-i="appName">HablemosTEA</h1>
+    <p data-i="appSub">ឧបករណ៍ទំនាក់ទំនង និងរៀនសម្រាប់ក្មេង</p>
+  </div>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn">🌐 <span id="langLabel">ខ្មែរ</span></button>
+    <div class="lang-menu" id="langMenu"></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-page="comm"><span class="t-ico">🗣️</span><span data-i="tabComm">និយាយ</span></button>
+  <button class="tab" data-page="games"><span class="t-ico">🎮</span><span data-i="tabGames">ល្បែង</span></button>
+  <button class="tab" data-page="calm"><span class="t-ico">🧘</span><span data-i="tabCalm">ស្ងប់</span></button>
+</div>
+
+<main>
+  <!-- ================== COMMUNICATOR ================== -->
+  <section class="page active" id="page-comm">
+    <div class="strip">
+      <div class="strip-head">
+        <span data-i="stripLabel">ពាក្យរបស់កូន</span>
+        <button id="clearBtn" data-i="clear">🗑 សម្អាត</button>
+      </div>
+      <div class="sentence" id="sentence">
+        <div class="empty" data-i="stripEmpty">ជ្រើសរើសរូបភាពខាងក្រោម 👇</div>
+      </div>
+      <div class="speak-bar">
+        <button class="big" id="speakBtn">🔊 <span data-i="speak">និយាយ</span></button>
+        <button class="tool" id="backBtn" title="Backspace">⌫</button>
+      </div>
+    </div>
+
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ================== GAMES ================== -->
+  <section class="page" id="page-games">
+    <div id="gameMenu">
+      <div class="board-title" data-i="chooseGame">ជ្រើសរើសល្បែង</div>
+      <div class="game-list">
+        <div class="game-card">
+          <div class="g-ico">🧩</div>
+          <h3 data-i="memGame">ល្បែងចងចាំ</h3>
+          <p data-i="memDesc">ស្វែងរករូបភាពដូចគ្នា</p>
+          <button onclick="openMemory()" data-i="play">លេង</button>
+        </div>
+        <div class="game-card">
+          <div class="g-ico">🔍</div>
+          <h3 data-i="quizGame">រករូបភាពត្រឹមត្រូវ</h3>
+          <p data-i="quizDesc">ស្ដាប់ហើយជ្រើសរើសរូបភាព</p>
+          <button onclick="openQuiz()" data-i="play">លេង</button>
+        </div>
+      </div>
+    </div>
+    <div class="game-board" id="memoryBoard">
+      <button class="back" onclick="closeGames()">← <span data-i="backMenu">ត្រឡប់ក្រោយ</span></button>
+      <div class="board-title" data-i="memGame">ល្បែងចងចាំ</div>
+      <div class="score-line" id="memMoves" data-i="moves">ចំនួនបើក: 0</div>
+      <div class="pair-grid" id="pairGrid"></div>
+    </div>
+    <div class="game-board" id="quizBoard">
+      <button class="back" onclick="closeGames()">← <span data-i="backMenu">ត្រឡប់ក្រោយ</span></button>
+      <div class="board-title" data-i="quizGame">រករូបភាពត្រឹមត្រូវ</div>
+      <div class="score-line" id="quizScore"></div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+    </div>
+  </section>
+
+  <!-- ================== CALM ================== -->
+  <section class="page" id="page-calm">
+    <div class="calm-wrap">
+      <div class="breath-circle" id="breathCircle">ហឺត</div>
+      <button class="calm-btn" id="breathBtn">🌬️ <span data-i="startBreath">ចាប់ផ្ដើមដកដង្ហើម</span></button>
+      <div class="calm-tools">
+        <button class="calm-tool" data-sound="bird"><span class="big">🐦</span><b data-i="birds">សត្វស្លាប</b><small data-i="listen">ស្ដាប់សំឡេង</small></button>
+        <button class="calm-tool" data-sound="rain"><span class="big">🌧️</span><b data-i="rain">ភ្លៀង</b><small data-i="listen">ស្ដាប់សំឡេង</small></button>
+        <button class="calm-tool" data-sound="ocean"><span class="big">🌊</span><b data-i="ocean">សមុទ្រ</b><small data-i="listen">ស្ដាប់សំឡេង</small></button>
+        <button class="calm-tool" data-sound="bells"><span class="big">🔔</span><b data-i="bells">កណ្ដឹង</b><small data-i="listen">ស្ដាប់សំឡេង</small></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer data-i="footer">បង្កើតឡើងដោយក្ដីស្រឡាញ់សម្រាប់គ្រួសារ 💙</footer>
+
+<script>
+/* ============================================================
+   HablemosTEA — AAC communicator (single-file HTML)
+   Pictograms use emoji so it works fully offline, no images.
+   ============================================================ */
+
+const LANGS = ['kh','en','es','fr'];
+const LANG_NAMES = { kh:'ខ្មែរ', en:'English', es:'Español', fr:'Français' };
+
+/* -------------------- VOCABULARY DATA -------------------- */
+// Each item: [emoji, {kh, en, es, fr}]
+const CATEGORIES = [
+  { id:'food', icon:'🍎', name:{kh:'អាហារ',en:'Food',es:'Comida',fr:'Nourriture'},
+    items:[
+      ['🍎',{kh:'ផ្លែប៉ោម',en:'apple',es:'manzana',fr:'pomme'}],
+      ['🍌',{kh:'ចេក',en:'banana',es:'plátano',fr:'banane'}],
+      ['🍚',{kh:'បាយ',en:'rice',es:'arroz',fr:'riz'}],
+      ['🍞',{kh:'នំប៉័ង',en:'bread',es:'pan',fr:'pain'}],
+      ['🥛',{kh:'ទឹកដោះគោ',en:'milk',es:'leche',fr:'lait'}],
+      ['🥚',{kh:'ស៊ុត',en:'egg',es:'huevo',fr:'œuf'}],
+      ['🍗',{kh:'សាច់មាន់',en:'chicken',es:'pollo',fr:'poulet'}],
+      ['🐟',{kh:'ត្រី',en:'fish',es:'pescado',fr:'poisson'}],
+      ['🍊',{kh:'ក្រូច',en:'orange',es:'naranja',fr:'orange'}],
+      ['🍉',{kh:'ឪឡឹក',en:'watermelon',es:'sandía',fr:'pastèque'}],
+      ['🍲',{kh:'សម្លរ',en:'soup',es:'sopa',fr:'soupe'}],
+      ['🍪',{kh:'នំកុក',en:'cookie',es:'galleta',fr:'biscuit'}],
+    ]},
+  { id:'drinks', icon:'🥤', name:{kh:'ភេសជ្ជៈ',en:'Drinks',es:'Bebidas',fr:'Boissons'},
+    items:[
+      ['💧',{kh:'ទឹក',en:'water',es:'agua',fr:'eau'}],
+      ['🧃',{kh:'ទឹកផ្លែឈើ',en:'juice',es:'zumo',fr:'jus'}],
+      ['🥛',{kh:'ទឹកដោះ',en:'milk',es:'leche',fr:'lait'}],
+      ['☕',{kh:'កាហ្វេ',en:'coffee',es:'café',fr:'café'}],
+      ['🍵',{kh:'តែ',en:'tea',es:'té',fr:'thé'}],
+      ['🥥',{kh:'ទឹកដូង',en:'coconut water',es:'agua de coco',fr:'eau de coco'}],
+    ]},
+  { id:'emotions', icon:'😊', name:{kh:'អារម្មណ៍',en:'Emotions',es:'Emociones',fr:'Émotions'},
+    items:[
+      ['😊',{kh:'សប្បាយ',en:'happy',es:'feliz',fr:'content'}],
+      ['😢',{kh:'ក្រៀមក្រំ',en:'sad',es:'triste',fr:'triste'}],
+      ['😡',{kh:'ខឹង',en:'angry',es:'enojado',fr:'fâché'}],
+      ['😨',{kh:'ភ័យ',en:'scared',es:'asustado',fr:'peur'}],
+      ['😴',{kh:'ងងុយ',en:'sleepy',es:'somnoliento',fr:'fatigué'}],
+      ['🥰',{kh:'ស្រឡាញ់',en:'loved',es:'amor',fr:'aimé'}],
+      ['😖',{kh:'ឈឺ',en:'hurts',es:'duele',fr:'mal'}],
+      ['🤔',{kh:'ច្របូកច្របល់',en:'confused',es:'confundido',fr:'confus'}],
+    ]},
+  { id:'needs', icon:'🙏', name:{kh:'តម្រូវការ',en:'Needs',es:'Necesidades',fr:'Besoins'},
+    items:[
+      ['🖐️',{kh:'ឈប់',en:'stop',es:'para',fr:'arrête'}],
+      ['✅',{kh:'ព្រម/បាទ',en:'yes',es:'sí',fr:'oui'}],
+      ['❌',{kh:'ទេ',en:'no',es:'no',fr:'non'}],
+      ['🚽',{kh:'ទៅបង្គន់',en:'toilet',es:'baño',fr:'toilettes'}],
+      ['😴',{kh:'ចង់គេង',en:'want to sleep',es:'quiero dormir',fr:'veux dormir'}],
+      ['🍽️',{kh:'ឃ្លាន',en:'hungry',es:'tengo hambre',fr:'faim'}],
+      ['💧',{kh:'ស្រេកទឹក',en:'thirsty',es:'tengo sed',fr:'soif'}],
+      ['🛁',{kh:'ងូតទឹក',en:'bathe',es:'bañarme',fr:'me laver'}],
+      ['🧥',{kh:'ត្រជាក់',en:'cold',es:'frío',fr:'froid'}],
+      ['😓',{kh:'ក្ដៅ',en:'hot',es:'calor',fr:'chaud'}],
+    ]},
+  { id:'actions', icon:'🏃', name:{kh:'សកម្មភាព',en:'Actions',es:'Acciones',fr:'Actions'},
+    items:[
+      ['🏃',{kh:'រត់',en:'run',es:'correr',fr:'courir'}],
+      ['🚶',{kh:'ដើរ',en:'walk',es:'caminar',fr:'marcher'}],
+      ['🧍',{kh:'ឈរ',en:'stand',es:'pararse',fr:'debout'}],
+      ['🪑',{kh:'អង្គុយ',en:'sit',es:'sentarse',fr:'asseoir'}],
+      ['😴',{kh:'គេង',en:'sleep',es:'dormir',fr:'dormir'}],
+      ['🍽️',{kh:'ញ៉ាំ',en:'eat',es:'comer',fr:'manger'}],
+      ['🚰',{kh:'ផឹក',en:'drink',es:'beber',fr:'boire'}],
+      ['🏊',{kh:'ហែលទឹក',en:'swim',es:'nadar',fr:'nager'}],
+      ['📖',{kh:'អាន',en:'read',es:'leer',fr:'lire'}],
+      ['✏️',{kh:'គូរ',en:'draw',es:'dibujar',fr:'dessiner'}],
+      ['🧼',{kh:'លាងដៃ',en:'wash hands',es:'lavar manos',fr:'laver les mains'}],
+      ['🦷',{kh:'ដុសធ្មេញ',en:'brush teeth',es:'cepillar dientes',fr:'se brosser'}],
+    ]},
+  { id:'family', icon:'👨‍👩‍👦', name:{kh:'គ្រួសារ',en:'Family',es:'Familia',fr:'Famille'},
+    items:[
+      ['👩',{kh:'ម៉ាក់',en:'mom',es:'mamá',fr:'maman'}],
+      ['👨',{kh:'ប៉ា',en:'dad',es:'papá',fr:'papa'}],
+      ['👧',{kh:'បងស្រី',en:'sister',es:'hermana',fr:'sœur'}],
+      ['👦',{kh:'បងប្រុស',en:'brother',es:'hermano',fr:'frère'}],
+      ['👵',{kh:'យាយ',en:'grandma',es:'abuela',fr:'grand-mère'}],
+      ['👴',{kh:'តា',en:'grandpa',es:'abuelo',fr:'grand-père'}],
+    ]},
+  { id:'body', icon:'🖐️', name:{kh:'រាងកាយ',en:'Body',es:'Cuerpo',fr:'Corps'},
+    items:[
+      ['👋',{kh:'ដៃ',en:'hand',es:'mano',fr:'main'}],
+      ['🦶',{kh:'ជើង',en:'foot',es:'pie',fr:'pied'}],
+      ['👁️',{kh:'ភ្នែក',en:'eye',es:'ojo',fr:'œil'}],
+      ['👂',{kh:'ត្រចៀក',en:'ear',es:'oreja',fr:'oreille'}],
+      ['👃',{kh:'ច្រមុះ',en:'nose',es:'nariz',fr:'nez'}],
+      ['👄',{kh:'មាត់',en:'mouth',es:'boca',fr:'bouche'}],
+      ['🦷',{kh:'ធ្មេញ',en:'teeth',es:'dientes',fr:'dents'}],
+      ['🦵',{kh:'ជើង',en:'leg',es:'pierna',fr:'jambe'}],
+    ]},
+  { id:'clothes', icon:'👕', name:{kh:'សម្លៀកបំពាក់',en:'Clothes',es:'Ropa',fr:'Vêtements'},
+    items:[
+      ['👕',{kh:'អាវ',en:'shirt',es:'camisa',fr:'chemise'}],
+      ['👖',{kh:'ខោវែង',en:'pants',es:'pantalón',fr:'pantalon'}],
+      ['👗',{kh:'សំពត់',en:'dress',es:'vestido',fr:'robe'}],
+      ['🧦',{kh:'ស្រោមជើង',en:'socks',es:'calcetines',fr:'chaussettes'}],
+      ['👟',{kh:'ស្បែកជើង',en:'shoes',es:'zapatos',fr:'chaussures'}],
+      ['🧢',{kh:'មួក',en:'hat',es:'gorra',fr:'casquette'}],
+    ]},
+  { id:'places', icon:'🏠', name:{kh:'កន្លែង',en:'Places',es:'Lugares',fr:'Lieux'},
+    items:[
+      ['🏠',{kh:'ផ្ទះ',en:'home',es:'casa',fr:'maison'}],
+      ['🏫',{kh:'សាលា',en:'school',es:'escuela',fr:'école'}],
+      ['🌳',{kh:'សួន/ខាងក្រៅ',en:'park/outside',es:'parque',fr:'parc'}],
+      ['🏥',{kh:'មន្ទីរពេទ្យ',en:'hospital',es:'hospital',fr:'hôpital'}],
+      ['🛒',{kh:'ផ្សារ',en:'market',es:'mercado',fr:'marché'}],
+      ['🕌',{kh:'វត្ត',en:'temple',es:'templo',fr:'temple'}],
+      ['🚿',{kh:'បន្ទប់ទឹក',en:'bathroom',es:'baño',fr:'salle de bain'}],
+      ['🛏️',{kh:'បន្ទប់គេង',en:'bedroom',es:'dormitorio',fr:'chambre'}],
+    ]},
+  { id:'animals', icon:'🐶', name:{kh:'សត្វ',en:'Animals',es:'Animales',fr:'Animaux'},
+    items:[
+      ['🐶',{kh:'ឆ្កែ',en:'dog',es:'perro',fr:'chien'}],
+      ['🐱',{kh:'ឆ្មា',en:'cat',es:'gato',fr:'chat'}],
+      ['🐮',{kh:'គោ',en:'cow',es:'vaca',fr:'vache'}],
+      ['🐷',{kh:'ជ្រូក',en:'pig',es:'cerdo',fr:'cochon'}],
+      ['🐔',{kh:'មាន់',en:'chicken',es:'gallina',fr:'poule'}],
+      ['🐘',{kh:'ដំរី',en:'elephant',es:'elefante',fr:'éléphant'}],
+      ['🦁',{kh:'តោ',en:'lion',es:'león',fr:'lion'}],
+      ['🐸',{kh:'កង្កែប',en:'frog',es:'rana',fr:'grenouille'}],
+      ['🦋',{kh:'មេអំបៅ',en:'butterfly',es:'mariposa',fr:'papillon'}],
+    ]},
+  { id:'colors', icon:'🌈', name:{kh:'ពណ៌',en:'Colors',es:'Colores',fr:'Couleurs'},
+    items:[
+      ['🔴',{kh:'ក្រហម',en:'red',es:'rojo',fr:'rouge'}],
+      ['🟢',{kh:'បៃតង',en:'green',es:'verde',fr:'vert'}],
+      ['🔵',{kh:'ខៀវ',en:'blue',es:'azul',fr:'bleu'}],
+      ['🟡',{kh:'លឿង',en:'yellow',es:'amarillo',fr:'jaune'}],
+      ['🟠',{kh:'ទឹកក្រូច',en:'orange',es:'naranja',fr:'orange'}],
+      ['🟣',{kh:'ស្វាយ',en:'purple',es:'morado',fr:'violet'}],
+      ['⚫',{kh:'ខ្មៅ',en:'black',es:'negro',fr:'noir'}],
+      ['⚪',{kh:'ស',en:'white',es:'blanco',fr:'blanc'}],
+    ]},
+  { id:'numbers', icon:'🔢', name:{kh:'លេខ',en:'Numbers',es:'Números',fr:'Nombres'},
+    items:[
+      ['1️⃣',{kh:'មួយ',en:'one',es:'uno',fr:'un'}],
+      ['2️⃣',{kh:'ពីរ',en:'two',es:'dos',fr:'deux'}],
+      ['3️⃣',{kh:'បី',en:'three',es:'tres',fr:'trois'}],
+      ['4️⃣',{kh:'បួន',en:'four',es:'cuatro',fr:'quatre'}],
+      ['5️⃣',{kh:'ប្រាំ',en:'five',es:'cinco',fr:'cinq'}],
+      ['6️⃣',{kh:'ប្រាំមួយ',en:'six',es:'seis',fr:'six'}],
+      ['7️⃣',{kh:'ប្រាំពីរ',en:'seven',es:'siete',fr:'sept'}],
+      ['8️⃣',{kh:'ប្រាំបី',en:'eight',es:'ocho',fr:'huit'}],
+      ['9️⃣',{kh:'ប្រាំបួន',en:'nine',es:'nueve',fr:'neuf'}],
+      ['🔟',{kh:'ដប់',en:'ten',es:'diez',fr:'dix'}],
+    ]},
+  { id:'greetings', icon:'👋', name:{kh:'ពាក្យជំរាប',en:'Greetings',es:'Saludos',fr:'Salutations'},
+    items:[
+      ['👋',{kh:'សួស្ដី',en:'hello',es:'hola',fr:'bonjour'}],
+      ['🙏',{kh:'សុខសប្បាយ',en:'how are you',es:'qué tal',fr:'ça va'}],
+      ['🥰',{kh:'អរគុណ',en:'thank you',es:'gracias',fr:'merci'}],
+      ['😢',{kh:'សុំទោស',en:'sorry',es:'perdón',fr:'pardon'}],
+      ['👋',{kh:'ជួបគ្នាវិញ',en:'goodbye',es:'adiós',fr:'au revoir'}],
+      ['💕',{kh:'ស្រឡាញ់អូន',en:'I love you',es:'te quiero',fr:'je taime'}],
+    ]},
+  { id:'toys', icon:'🧸', name:{kh:'ប្រដាប់លេង',en:'Toys',es:'Juguetes',fr:'Jouets'},
+    items:[
+      ['🧸',{kh:'ខ្លាឃ្មុំ',en:'teddy',es:'oso',fr:'ours'}],
+      ['⚽',{kh:'បាល់',en:'ball',es:'pelota',fr:'ballon'}],
+      ['🧩',{kh:'ល្បែងផ្គុំ',en:'puzzle',es:'rompecabezas',fr:'puzzle'}],
+      ['🚗',{kh:'រថយន្តក្មេងលេង',en:'toy car',es:'carro',fr:'voiture'}],
+      ['🎨',{kh:'គូរគំនូរ',en:'painting',es:'pintar',fr:'peindre'}],
+      ['📚',{kh:'សៀវភៅ',en:'book',es:'libro',fr:'livre'}],
+    ]},
+];
+
+let currentLang = 'kh';
+let currentCat = 'food';
+const sentence = []; // array of {emoji, word, lang}
+
+/* -------------------- LANGUAGE / i18n -------------------- */
+const I18N = {
+  appName:{kh:'HablemosTEA',en:'HablemosTEA',es:'HablemosTEA',fr:'HablemosTEA'},
+  appSub:{kh:'ឧបករណ៍ទំនាក់ទំនង និងរៀនសម្រាប់ក្មេង',en:'Communication & learning for kids',es:'Comunicación y aprendizaje',fr:'Communication et apprentissage'},
+  tabComm:{kh:'និយាយ',en:'Talk',es:'Hablar',fr:'Parler'},
+  tabGames:{kh:'ល្បែង',en:'Games',es:'Juegos',fr:'Jeux'},
+  tabCalm:{kh:'ស្ងប់',en:'Calm',es:'Calma',fr:'Calme'},
+  stripLabel:{kh:'ពាក្យរបស់កូន',en:'My sentence',es:'Mi frase',fr:'Ma phrase'},
+  clear:{kh:'🗑 សម្អាត',en:'🗑 Clear',es:'🗑 Borrar',fr:'🗑 Effacer'},
+  stripEmpty:{kh:'ជ្រើសរើសរូបភាពខាងក្រោម 👇',en:'Tap pictures below 👇',es:'Toca las imágenes 👇',fr:'Touchez les images 👇'},
+  speak:{kh:'និយាយ',en:'Speak',es:'Hablar',fr:'Parler'},
+  chooseGame:{kh:'ជ្រើសរើសល្បែង',en:'Choose a game',es:'Elige un juego',fr:'Choisir un jeu'},
+  memGame:{kh:'ល្បែងចងចាំ',en:'Memory game',es:'Memoria',fr:'Mémoire'},
+  memDesc:{kh:'ស្វែងរករូបភាពដូចគ្នា',en:'Find matching pairs',es:'Encuentra las parejas',fr:'Trouvez les paires'},
+  quizGame:{kh:'រករូបភាពត្រឹមត្រូវ',en:'Find the picture',es:'Encuentra la imagen',fr:'Trouvez limage'},
+  quizDesc:{kh:'ស្ដាប់ហើយជ្រើសរើសរូបភាព',en:'Listen and pick',es:'Escucha y elige',fr:'Écoutez et choisissez'},
+  play:{kh:'លេង',en:'Play',es:'Jugar',fr:'Jouer'},
+  backMenu:{kh:'ត្រឡប់ក្រោយ',en:'Back',es:'Atrás',fr:'Retour'},
+  moves:{kh:'ចំនួនបើក:',en:'Moves:',es:'Intentos:',fr:'Essais:'},
+  startBreath:{kh:'ចាប់ផ្ដើមដកដង្ហើម',en:'Start breathing',es:'Respirar',fr:'Respirer'},
+  birds:{kh:'សត្វស្លាប',en:'Birds',es:'Pájaros',fr:'Oiseaux'},
+  rain:{kh:'ភ្លៀង',en:'Rain',es:'Lluvia',fr:'Pluie'},
+  ocean:{kh:'សមុទ្រ',en:'Ocean',es:'Mar',fr:'Océan'},
+  bells:{kh:'កណ្ដឹង',en:'Bells',es:'Campanas',fr:'Cloches'},
+  listen:{kh:'ស្ដាប់សំឡេង',en:'Listen',es:'Escuchar',fr:'Écouter'},
+  footer:{kh:'បង្កើតឡើងដោយក្ដីស្រឡាញ់សម្រាប់គ្រួសារ 💙',en:'Made with love for families 💙',es:'Hecho con amor para las familias 💙',fr:'Fait avec amour pour les familles 💙'},
+};
+
+function t(key){ return (I18N[key] && I18N[key][currentLang]) || (I18N[key] && I18N[key].kh) || key; }
+
+function applyI18n(){
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    el.textContent = t(el.getAttribute('data-i'));
+  });
+}
+
+/* -------------------- SPEECH -------------------- */
+function pickVoice(lang){
+  const voices = speechSynthesis.getVoices();
+  const code = lang;
+  let v = voices.find(v=>v.lang === code);
+  if(!v) v = voices.find(v=>v.lang.startsWith(code));
+  return v;
+}
+function speak(text){
+  if(!text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = currentLang === 'kh' ? 'km-KH' : (currentLang === 'en' ? 'en-US' : (currentLang==='es'?'es-ES':'fr-FR'));
+  const voice = pickVoice(u.lang);
+  if(voice) u.voice = voice;
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+// warm-up voices
+if('speechSynthesis' in window){
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices();
+}
+
+/* -------------------- COMMUNICATOR -------------------- */
+function buildCats(){
+  const c = document.getElementById('cats');
+  c.innerHTML = '';
+  CATEGORIES.forEach(cat=>{
+    const b = document.createElement('button');
+    b.className = 'cat-chip' + (cat.id===currentCat?' active':'');
+    b.innerHTML = `<span class="cico">${cat.icon}</span><span>${cat.name[currentLang]||cat.name.kh}</span>`;
+    b.onclick = ()=>{ currentCat=cat.id; buildCats(); renderGrid(); };
+    c.appendChild(b);
+  });
+}
+
+function renderGrid(){
+  const cat = CATEGORIES.find(x=>x.id===currentCat);
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  cat.items.forEach(([emoji,words])=>{
+    const word = words[currentLang]||words.kh;
+    const card = document.createElement('button');
+    card.className='pic';
+    card.innerHTML = `<span class="p-ico">${emoji}</span><span class="p-txt">${word}</span>`;
+    card.onclick = ()=>addToSentence(emoji, word);
+    g.appendChild(card);
+  });
+}
+
+function addToSentence(emoji, word){
+  sentence.push({emoji, word});
+  renderSentence();
+  speak(word); // immediate audio feedback
+}
+
+function renderSentence(){
+  const s = document.getElementById('sentence');
+  if(sentence.length===0){
+    s.innerHTML = `<div class="empty">${t('stripEmpty')}</div>`;
+    return;
+  }
+  s.innerHTML = '';
+  sentence.forEach((item,i)=>{
+    const chip = document.createElement('span');
+    chip.className='chip';
+    chip.innerHTML = `<span class="cico">${item.emoji}</span><span>${item.word}</span><button onclick="removeFromSentence(${i})">✕</button>`;
+    s.appendChild(chip);
+  });
+}
+
+function removeFromSentence(i){
+  sentence.splice(i,1);
+  renderSentence();
+}
+
+function speakSentence(){
+  const text = sentence.map(x=>x.word).join(' ');
+  speak(text);
+}
+
+/* -------------------- TABS -------------------- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('page-'+tab.dataset.page).classList.add('active');
+  });
+});
+
+/* -------------------- LANG MENU -------------------- */
+function buildLangMenu(){
+  const m = document.getElementById('langMenu');
+  m.innerHTML='';
+  LANGS.forEach(code=>{
+    const b = document.createElement('button');
+    b.textContent = LANG_NAMES[code] + (code===currentLang?' ✓':'');
+    b.className = code===currentLang?'active':'';
+    b.onclick = ()=>{
+      currentLang = code;
+      document.getElementById('langLabel').textContent = LANG_NAMES[code];
+      m.classList.remove('open');
+      applyI18n();
+      buildCats(); renderGrid(); renderSentence();
+      buildLangMenu();
+    };
+    m.appendChild(b);
+  });
+}
+document.getElementById('langBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  document.getElementById('langMenu').classList.toggle('open');
+});
+document.addEventListener('click',()=>{
+  document.getElementById('langMenu').classList.remove('open');
+});
+
+/* -------------------- GAMES: MEMORY -------------------- */
+let memCards=[], memOpen=[], memLock=false, memMoves=0;
+function openMemory(){
+  document.getElementById('gameMenu').style.display='none';
+  document.getElementById('memoryBoard').classList.add('open');
+  memMoves=0; memOpen=[]; memLock=false;
+  // pick 6 random items (from various categories)
+  const pool=[];
+  CATEGORIES.forEach(cat=>cat.items.forEach(it=>pool.push([it[0], it[1]])));
+  const chosen = shuffle(pool).slice(0,6);
+  memCards = shuffle(chosen.concat(chosen)); // pairs
+  const g=document.getElementById('pairGrid');
+  g.innerHTML='';
+  memCards.forEach((item,i)=>{
+    const c=document.createElement('div');
+    c.className='pair-card';
+    c.dataset.idx=i; c.dataset.pair=item[0];
+    c.innerHTML='❓';
+    c.onclick=()=>flipCard(c);
+    g.appendChild(c);
+  });
+  updateMoves();
+}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function flipCard(c){
+  if(memLock||c.classList.contains('flip')||c.classList.contains('matched'))return;
+  c.classList.add('flip');
+  const word=(memCards[c.dataset.idx][1][currentLang]||memCards[c.dataset.idx][1].kh);
+  c.innerHTML=`<span>${c.dataset.pair}</span><div style="font-size:12px">${word}</div>`;
+  memOpen.push(c);
+  if(memOpen.length===2){
+    memMoves++; updateMoves();
+    memLock=true;
+    const [a,b]=memOpen;
+    if(a.dataset.pair===b.dataset.pair){
+      setTimeout(()=>{
+        a.classList.add('matched'); b.classList.add('matched');
+        memOpen=[]; memLock=false;
+        if(document.querySelectorAll('.pair-card:not(.matched)').length===0){
+          setTimeout(()=>{ alert(t('memGame')+' — '+(currentLang==='kh'?'ឈ្នះហើយ! 🎉':'You win! 🎉')); },300);
+        }
+      },450);
+    } else {
+      setTimeout(()=>{
+        a.classList.remove('flip'); b.classList.remove('flip');
+        a.innerHTML='❓'; b.innerHTML='❓';
+        memOpen=[]; memLock=false;
+      },700);
+    }
+  }
+}
+function updateMoves(){document.getElementById('memMoves').textContent=t('moves')+' '+memMoves;}
+
+/* -------------------- GAMES: QUIZ -------------------- */
+let quizCorrect=0, quizTotal=0, quizActive=false;
+function openQuiz(){
+  document.getElementById('gameMenu').style.display='none';
+  document.getElementById('quizBoard').classList.add('open');
+  quizCorrect=0; quizTotal=0; quizActive=true;
+  nextQuiz();
+}
+function nextQuiz(){
+  if(!quizActive)return;
+  quizTotal++;
+  const pool=[];
+  CATEGORIES.forEach(cat=>cat.items.forEach(it=>pool.push([it[0], it[1]])));
+  const items=shuffle(pool).slice(0,4);
+  const target=items[Math.floor(Math.random()*items.length)];
+  const word=(target[1][currentLang]||target[1].kh);
+  document.getElementById('quizQ').textContent=target[0];
+  document.getElementById('quizScore').textContent=(currentLang==='kh'?'ពិន្ទុ: ': (currentLang==='en'?'Score: ':'Puntuación: '))+quizCorrect+' / '+quizTotal;
+  const opts=document.getElementById('quizOpts');
+  opts.innerHTML='';
+  // call speak the word too
+  setTimeout(()=>speak(word),150);
+  shuffle(items).forEach(item=>{
+    const w=item[1][currentLang]||item[1].kh;
+    const b=document.createElement('button');
+    b.className='quiz-opt';
+    b.innerHTML=`${item[0]} <div>${w}</div>`;
+    b.onclick=()=>{
+      if(b.classList.contains('ok')||b.classList.contains('no'))return;
+      if(item[0]===target[0]){
+        b.classList.add('ok');
+        quizCorrect++;
+        document.getElementById('quizScore').textContent=(currentLang==='kh'?'ពិន្ទុ: ':(currentLang==='en'?'Score: ':'Puntuación: '))+quizCorrect+' / '+quizTotal;
+        speak(word+' ✓');
+        setTimeout(nextQuiz,1100);
+      } else {
+        b.classList.add('no');
+        speak((currentLang==='kh'?'សាកល្បងទៀត':'try again'));
+        setTimeout(()=>b.classList.remove('no'),500);
+      }
+    };
+    opts.appendChild(b);
+  });
+}
+function closeGames(){
+  quizActive=false;
+  document.querySelectorAll('.game-board').forEach(b=>b.classList.remove('open'));
+  document.getElementById('gameMenu').style.display='block';
+}
+
+/* -------------------- CALM: BREATHING -------------------- */
+let breathTimer=null;
+document.getElementById('breathBtn').addEventListener('click',()=>{
+  const c=document.getElementById('breathCircle');
+  const btn=document.getElementById('breathBtn');
+  if(breathTimer){
+    clearInterval(breathTimer); breathTimer=null;
+    c.classList.remove('breathe');
+    c.textContent=(currentLang==='kh'?'ហឺត':'Breathe');
+    btn.innerHTML='🌬️ '+t('startBreath');
+    return;
+  }
+  btn.innerHTML=(currentLang==='kh'?'⏹ បញ្ឈប់':'⏹ Stop');
+  let phase='in';
+  breathTimer=setInterval(()=>{
+    if(phase==='in'){
+      c.classList.add('breathe');
+      c.textContent=(currentLang==='kh'?'ស្រូបចូល':'In');
+      phase='hold';
+    } else if(phase==='hold'){
+      c.textContent=(currentLang==='kh'?'សង្កត់':'Hold');
+      phase='out';
+    } else {
+      c.classList.remove('breathe');
+      c.textContent=(currentLang==='kh'?'ហត់ចេញ':'Out');
+      phase='in';
+    }
+  },4000);
+});
+
+/* Calm sounds — generated soft tones via WebAudio (no external files) */
+let audioCtx=null;
+function playTone(type){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const now=audioCtx.currentTime;
+    if(type==='bird'){
+      for(let i=0;i<5;i++){
+        const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+        o.type='sine'; o.frequency.value=1500+Math.random()*700;
+        o.connect(g); g.connect(audioCtx.destination);
+        const t=now+i*0.35;
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.15,t+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+        o.start(t); o.stop(t+0.2);
+      }
+    } else if(type==='rain'){
+      for(let i=0;i<40;i++){
+        const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+        o.type='sine'; o.frequency.value=1800+Math.random()*1200;
+        o.connect(g); g.connect(audioCtx.destination);
+        const t=now+Math.random()*2;
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.03,t+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+        o.start(t); o.stop(t+0.06);
+      }
+    } else if(type==='ocean'){
+      const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+      o.type='sine'; o.frequency.value=110;
+      o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.2,now);
+      g.gain.linearRampToValueAtTime(0.05,now+3);
+      g.gain.linearRampToValueAtTime(0.2,now+6);
+      o.start(now); o.stop(now+7);
+      const o2=audioCtx.createOscillator(); const g2=audioCtx.createGain();
+      o2.type='sine'; o2.frequency.value=220; o2.connect(g2); g2.connect(audioCtx.destination);
+      g2.gain.setValueAtTime(0.08,now); g2.gain.linearRampToValueAtTime(0.02,now+7);
+      o2.start(now); o2.stop(now+7);
+    } else if(type==='bells'){
+      [660,880,990].forEach((f,i)=>{
+        const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+        o.type='sine'; o.frequency.value=f;
+        o.connect(g); g.connect(audioCtx.destination);
+        const t=now+i*0.4;
+        g.gain.setValueAtTime(0.12,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.8);
+        o.start(t); o.stop(t+0.85);
+      });
+    }
+  }catch(e){}
+}
+document.querySelectorAll('.calm-tool').forEach(b=>{
+  b.addEventListener('click',()=>playTone(b.dataset.sound));
+});
+
+/* -------------------- BUTTONS -------------------- */
+document.getElementById('speakBtn').addEventListener('click',speakSentence);
+document.getElementById('clearBtn').addEventListener('click',()=>{sentence.length=0;renderSentence();});
+document.getElementById('backBtn').addEventListener('click',()=>{sentence.pop();renderSentence();});
+
+/* -------------------- INIT -------------------- */
+buildLangMenu();
+applyI18n();
+buildCats();
+renderGrid();
+renderSentence();
+</script>
+</body>
+</html>
