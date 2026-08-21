@@ -509,6 +509,8 @@ function applyI18n(){
 }
 
 /* -------------------- SPEECH -------------------- */
+let ttsOk = false;
+function voiceLang(){ return currentLang==='kh'?'km-KH':(currentLang==='en'?'en-US':(currentLang==='es'?'es-ES':'fr-FR')); }
 function pickVoice(lang){
   const voices = speechSynthesis.getVoices();
   const code = lang;
@@ -516,11 +518,37 @@ function pickVoice(lang){
   if(!v) v = voices.find(v=>v.lang.startsWith(code));
   return v;
 }
+function refreshTts(){
+  if(!('speechSynthesis' in window)){ ttsOk=false; return; }
+  const v = pickVoice(voiceLang());
+  ttsOk = !!v;
+}
+function ensureAudio(){
+  try{
+    if(typeof audioCtx==='undefined' || !audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+  }catch(e){}
+}
+function playPop(){
+  try{
+    ensureAudio();
+    const now=audioCtx.currentTime;
+    const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+    o.type='sine'; o.frequency.value=880;
+    o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.12,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.12);
+    o.start(now); o.stop(now+0.13);
+  }catch(e){}
+}
 function speak(text){
   if(!text) return;
+  if(!('speechSynthesis' in window)){ playPop(); return; }
+  refreshTts();
+  if(!ttsOk){ playPop(); return; }   // no matching voice → click-sound fallback
+  try{ speechSynthesis.resume(); }catch(e){}
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = currentLang === 'kh' ? 'km-KH' : (currentLang === 'en' ? 'en-US' : (currentLang==='es'?'es-ES':'fr-FR'));
+  u.lang = voiceLang();
   const voice = pickVoice(u.lang);
   if(voice) u.voice = voice;
   u.rate = 0.95;
@@ -529,8 +557,12 @@ function speak(text){
 // warm-up voices
 if('speechSynthesis' in window){
   speechSynthesis.getVoices();
-  speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = ()=>{ speechSynthesis.getVoices(); refreshTts(); };
+  setTimeout(refreshTts, 300);
+  setTimeout(refreshTts, 1200);
 }
+// unlock audio on first touch/click (mobile autoplay policies)
+document.addEventListener('pointerdown', ()=>ensureAudio(), {once:true});
 
 /* -------------------- COMMUNICATOR -------------------- */
 function buildCats(){
